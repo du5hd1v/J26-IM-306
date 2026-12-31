@@ -3,6 +3,8 @@ import { copy } from './i18n.js'
 import { getScene } from './story/scenes.js'
 import { initialNarrativeState, narrativeReducer } from './story/engine.js'
 import jaffnaIntro from './assets/jaffna-kingdom-intro.png'
+import traditionalIntroVideo from './assets/khadai-traditional-intro.mp4'
+import PathBExperience from './pathB/PathBExperience.jsx'
 
 function Header({ language, setLanguage, onHome }) {
   return <header className="topbar">
@@ -13,6 +15,24 @@ function Header({ language, setLanguage, onHome }) {
 
 function Welcome({ t, next }) {
   return <main className="welcome page"><section className="hero-copy"><p className="kicker">{t.kicker}</p><h1>{t.welcome}</h1><p className="lead">{t.intro}</p><button className="primary" onClick={next}>{t.begin}<span>→</span></button><p className="demo-note">● {t.demo}</p></section><div className="hero-art" aria-hidden="true"><div className="sun"/><div className="arch arch-one"/><div className="arch arch-two"/><div className="story-mark">க</div><div className="ground"/></div></main>
+}
+
+function VideoTraditionalIntro({ next }) {
+  return <main className="intro-film page">
+    <video
+      className="traditional-intro-video"
+      src={traditionalIntroVideo}
+      autoPlay
+      playsInline
+      controls
+      preload="metadata"
+      onEnded={next}
+      aria-label="Introduction to the traditional story path"
+    />
+    <button className="intro-continue" onClick={next} aria-label="Skip the introduction and begin the story">
+      <span>Skip intro</span><i aria-hidden="true">→</i>
+    </button>
+  </main>
 }
 
 function TraditionalIntro({ next }) {
@@ -61,7 +81,7 @@ function PathSelect({ t, start, back }) {
 
 function Story({ t, state, dispatch, finish }) {
   const scene = getScene(state.path, state.currentSceneId)
-  const total = state.path === 'A' ? 3 : 3
+  const total = state.path === 'A' ? 1 : 3
   const current = Math.min(state.history.length + 1, total)
   const opened = scene.hotspot && state.visitedHotspots.includes(scene.hotspot.id)
   const gamified = state.path === 'B'
@@ -91,7 +111,7 @@ export default function App() {
   const [story, dispatch] = useReducer(narrativeReducer, initialNarrativeState)
   const t = copy[language]
   const home = () => setScreen('welcome')
-  const start = path => { dispatch({type:'START', path}); setScreen('story') }
+  const start = path => { dispatch({type:'START', path}); setScreen(path === 'A' ? 'traditional-intro' : 'path-b') }
   const finishStory = () => { dispatch({type:'COMPLETE'}); setScreen('checkpoint') }
-  return <div className="app" lang={language}><Header language={language} setLanguage={setLanguage} onHome={home}/>{screen === 'welcome' && <Welcome t={t} next={() => setScreen('consent')}/>} {screen === 'consent' && <Consent t={t} next={() => setScreen('paths')} back={home}/>} {screen === 'paths' && <PathSelect t={t} start={start} back={() => setScreen('consent')}/>} {screen === 'story' && <Story t={t} state={story} dispatch={dispatch} finish={finishStory}/>} {screen === 'checkpoint' && <Checkpoint t={t} next={() => setScreen('done')}/>} {screen === 'done' && <Done t={t} restart={home} story={story}/>}</div>
+  return <div className="app" lang={language}><Header language={language} setLanguage={setLanguage} onHome={home}/>{screen === 'welcome' && <Welcome t={t} next={() => setScreen('consent')}/>} {screen === 'consent' && <Consent t={t} next={() => setScreen('paths')} back={home}/>} {screen === 'paths' && <PathSelect t={t} start={start} back={() => setScreen('consent')}/>} {screen === 'traditional-intro' && <VideoTraditionalIntro next={() => setScreen('story')}/>} {screen === 'path-b' && <PathBExperience onExit={() => setScreen('checkpoint')}/>} {screen === 'story' && <Story t={t} state={story} dispatch={dispatch} finish={finishStory}/>} {screen === 'checkpoint' && <Checkpoint t={t} next={() => setScreen('done')}/>} {screen === 'done' && <Done t={t} restart={home} story={story}/>}</div>
 }

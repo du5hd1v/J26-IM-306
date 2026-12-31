@@ -8,10 +8,6 @@ describe('narrative engine', () => {
     let state = reduce(initialNarrativeState, { type: 'START', path: 'A' })
     expect(state.currentSceneId).toBe('a_arrival')
     state = reduce(state, { type: 'NEXT' })
-    expect(state.currentSceneId).toBe('a_gateway')
-    state = reduce(state, { type: 'NEXT' })
-    expect(state.currentSceneId).toBe('a_legacy')
-    state = reduce(state, { type: 'NEXT' })
     expect(state.complete).toBe(true)
   })
 
@@ -49,8 +45,6 @@ describe('narrative engine', () => {
 
   it('keeps the traditional path free of game rewards', () => {
     let state = reduce(initialNarrativeState, { type: 'START', path: 'A' })
-    state = reduce(state, { type: 'NEXT' })
-    state = reduce(state, { type: 'NEXT' })
     state = reduce(state, { type: 'COMPLETE' })
     expect(state.score).toBe(0)
   })
